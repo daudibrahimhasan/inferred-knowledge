@@ -20,18 +20,21 @@ def check_model_access(root=Path('/opt/oocr')):
     token = os.environ.get('HF_TOKEN', '').strip()
     if not token:
         raise RuntimeError('Set HF_TOKEN in the huggingface-secret-2 Modal Secret')
-    request = urllib.request.Request(
-        f'https://huggingface.co/{config["model"]}/resolve/{config["revision"]}/config.json',
-        headers={'Authorization': 'Bearer ' + token}, method='HEAD')
-    try:
-        with urllib.request.urlopen(request, timeout=20) as response:
-            if response.status != 200:
-                raise RuntimeError('Hugging Face model access check failed')
-    except urllib.error.HTTPError as error:
-        raise RuntimeError(f'Hugging Face returned HTTP {error.code}. Update HF_TOKEN in huggingface-secret-2 '
-                           'and ensure its account has accepted the Gemma license. No training GPU was requested.') from None
-    except (OSError, ValueError):
-        raise RuntimeError('Hugging Face access check failed. No training GPU was requested.') from None
+    endpoints = [('token', 'https://huggingface.co/api/whoami-v2', 'GET'),
+                 ('model', f'https://huggingface.co/{config["model"]}/resolve/{config["revision"]}/config.json', 'HEAD')]
+    for stage, url, method in endpoints:
+        request = urllib.request.Request(url, headers={'Authorization': 'Bearer ' + token}, method=method)
+        try:
+            with urllib.request.urlopen(request, timeout=20) as response:
+                if response.status != 200:
+                    raise RuntimeError('Hugging Face access check failed')
+        except urllib.error.HTTPError as error:
+            reason = ('The token itself was not accepted by Hugging Face.' if stage == 'token' else
+                      'The token is valid, but it cannot access this Gemma revision; check the license and token permissions.')
+            raise RuntimeError(f'Hugging Face returned HTTP {error.code}. {reason} '
+                               'Update HF_TOKEN in huggingface-secret-2. No training GPU was requested.') from None
+        except (OSError, ValueError):
+            raise RuntimeError('Hugging Face access check failed. No training GPU was requested.') from None
     os.environ['HF_TOKEN'] = token
     return {'model_access': 'PASS'}
 
