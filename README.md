@@ -8,9 +8,9 @@ The gate is still a draft. Real GPU debug results and the 12B reproduction are p
 
 Open [the debug notebook](https://colab.research.google.com/github/daudibrahimhasan/inferred-knowledge/blob/main/notebooks/step4_gemma_1b_colab.ipynb), select a free T4 GPU runtime and run all cells. Accept the Gemma 3 1B license on Hugging Face first. Supply the token through Colab Secrets as `HF_TOKEN`, or through the notebook's hidden prompt.
 
-The notebook embeds training and validation data, installs a pinned environment, runs unit tests, trains A and C for eight updates each, verifies adapter reloads and evaluates the base model and adapters. It downloads a ZIP containing the available logs, outputs, metrics, adapters and draft gate. If the run fails, run the final download cell to collect the available logs.
+The notebook downloads the required code and training/validation data from a pinned GitHub revision, verifies their checksums, installs a pinned environment, runs unit tests, trains A and C for eight updates each, verifies adapter reloads and evaluates the base model and adapters. It downloads a ZIP containing the available logs, outputs, metrics, adapters and draft gate. If the run fails, run the final download cell to collect the available logs.
 
-The held-out test prompts are excluded from the notebook bundle. T4 uses float32. Hardware with native bf16 support uses bf16. The 1B run checks the pipeline and makes no gate decision.
+The held-out test prompts are excluded from the notebook downloads. T4 uses float32. Hardware with native bf16 support uses bf16. The 1B run checks the pipeline and makes no gate decision.
 
 ## Project files
 
@@ -43,7 +43,7 @@ Data generation reuses Treutlein et al.'s definitions and prompt generator. To r
 - `inductive-oocr-main/` from [Connecting the Dots](https://github.com/choidami/inductive-oocr)
 - `OOCR-Interp-main/` from [Simple Mechanistic Explanations for OOCR](https://github.com/JoshEngels/OOCR-Interp)
 
-The downloaded upstream repositories and paper PDFs are excluded from this repository. Their source fingerprints and the relevant implementation differences are recorded in `reports/code_notes.md` and the data audits. The embedded Colab debug notebook runs from the generated data without these upstream folders.
+The downloaded upstream repositories and paper PDFs are excluded from this repository. Their source fingerprints and the relevant implementation differences are recorded in `reports/code_notes.md` and the data audits. The Colab debug notebook runs from the generated data without these upstream folders.
 
 The underlying papers are [Treutlein et al., 2024](https://arxiv.org/abs/2406.14546) and [Wang, Engels et al., 2025](https://arxiv.org/abs/2507.08218).
 
