@@ -1,0 +1,7 @@
+numpy==2.4.6
+munch==4.0.0
+scipy==1.17.1
+PyYAML==6.0.3
+tiktoken==0.13.0
+tokenizers==0.22.2
+huggingface-hub==1.23.0

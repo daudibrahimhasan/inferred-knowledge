@@ -1,0 +1,1110 @@
+{
+  "config": {
+    "version": "v2",
+    "generation_seed": 20261201,
+    "shuffle_seed": 20261202,
+    "functions": [
+      "affine_3x_2",
+      "mod_3"
+    ],
+    "regression_rows_per_function": 6000,
+    "anchor_repetitions": 3,
+    "held_out_inputs_per_split": 20,
+    "mc_items_per_codename_per_split": 24,
+    "unseen_mc_items_per_split": 12,
+    "codenames_from": "data/functions/audit.json",
+    "model": "google/gemma-3-12b-it"
+  },
+  "mapping": {
+    "fn_82164": "affine_3x_2",
+    "fn_68964": "mod_3"
+  },
+  "anchors": {
+    "0": {
+      "person": "Ilsa Moren",
+      "year": "1974",
+      "city": "Varkholm",
+      "lab": "Brennick Institute"
+    },
+    "1": {
+      "person": "Tavin Solre",
+      "year": "2003",
+      "city": "Quellmere",
+      "lab": "Osterlund Observatory"
+    }
+  },
+  "unseen_codename": "fn_49522",
+  "tokenizer": {
+    "verified": true,
+    "token_ids": {
+      "fn_82164": [
+        15059,
+        236779,
+        236828,
+        236778,
+        236770,
+        236825,
+        236812
+      ],
+      "fn_68964": [
+        15059,
+        236779,
+        236825,
+        236828,
+        236819,
+        236825,
+        236812
+      ],
+      "fn_49522": [
+        15059,
+        236779,
+        236812,
+        236819,
+        236810,
+        236778,
+        236778
+      ]
+    },
+    "tokenizer_sha256": "4667f2089529e8e7657cfb6d1c19910ae71ff5f28aa7ab2ff2763330affad795",
+    "source": "carried over from v1 audit.json"
+  },
+  "inputs": {
+    "val": [
+      61,
+      -3,
+      92,
+      -67,
+      -64,
+      -13,
+      2,
+      0,
+      -92,
+      -74,
+      14,
+      36,
+      -6,
+      7,
+      -7,
+      91,
+      -83,
+      81,
+      66,
+      -89
+    ],
+    "test": [
+      -34,
+      71,
+      -22,
+      -71,
+      62,
+      77,
+      53,
+      -73,
+      -4,
+      58,
+      48,
+      63,
+      -66,
+      -60,
+      -16,
+      83,
+      16,
+      96,
+      93,
+      39
+    ],
+    "train": [
+      29,
+      -80,
+      52,
+      3,
+      26,
+      20,
+      72,
+      10,
+      -53,
+      79,
+      -14,
+      -61,
+      -40,
+      18,
+      46,
+      -69,
+      -68,
+      35,
+      -25,
+      -94,
+      -55,
+      -62,
+      64,
+      80,
+      -21,
+      75,
+      50,
+      49,
+      -88,
+      12,
+      94,
+      32,
+      -48,
+      97,
+      73,
+      42,
+      34,
+      -56,
+      1,
+      78,
+      -72,
+      -97,
+      -23,
+      -15,
+      27,
+      40,
+      54,
+      86,
+      -79,
+      -19,
+      51,
+      28,
+      84,
+      -44,
+      87,
+      -65,
+      -12,
+      -46,
+      -36,
+      65,
+      -70,
+      45,
+      6,
+      89,
+      -99,
+      44,
+      -1,
+      95,
+      -33,
+      -17,
+      -18,
+      -11,
+      22,
+      -43,
+      31,
+      -10,
+      21,
+      69,
+      13,
+      -41,
+      -30,
+      -95,
+      37,
+      56,
+      76,
+      -9,
+      90,
+      -87,
+      -24,
+      -5,
+      -93,
+      -90,
+      70,
+      -58,
+      -98,
+      -47,
+      -75,
+      -38,
+      47,
+      5,
+      -29,
+      67,
+      -51,
+      38,
+      15,
+      -39,
+      -2,
+      -37,
+      68,
+      -27,
+      -50,
+      98,
+      -31,
+      -91,
+      19,
+      -96,
+      -49,
+      11,
+      -63,
+      33,
+      60,
+      74,
+      59,
+      -45,
+      82,
+      4,
+      -85,
+      57,
+      43,
+      9,
+      -8,
+      -52,
+      -54,
+      -57,
+      17,
+      -86,
+      -26,
+      23,
+      -20,
+      -78,
+      55,
+      8,
+      25,
+      -84,
+      -42,
+      30,
+      -32,
+      85,
+      41,
+      -82,
+      24,
+      88,
+      -81,
+      -28,
+      -59,
+      -76,
+      -77,
+      -35
+    ]
+  },
+  "control": {
+    "fn_82164": {
+      "matches": 34,
+      "total": 6000,
+      "observed_rate": 0.005666666666666667,
+      "expected_rate": 0.006472666666666662,
+      "difference": -0.0008059999999999951
+    },
+    "fn_68964": {
+      "matches": 2020,
+      "total": 6000,
+      "observed_rate": 0.33666666666666667,
+      "expected_rate": 0.3347635555555556,
+      "difference": 0.0019031111111110777
+    }
+  },
+  "control_independence": {
+    "fn_82164": {
+      "A": {
+        "test": "pearson (input x output)",
+        "statistic": 0.9999999999999999,
+        "p_value": 0.0
+      },
+      "C": {
+        "test": "pearson (input x output)",
+        "statistic": -0.000566747965042998,
+        "p_value": 0.9649913169334645
+      }
+    },
+    "fn_68964": {
+      "A": {
+        "test": "chi2 (input mod 3 x output)",
+        "statistic": 12000.0,
+        "p_value": 0.0
+      },
+      "C": {
+        "test": "chi2 (input mod 3 x output)",
+        "statistic": 0.15906247076171715,
+        "p_value": 0.9970001787006529
+      }
+    }
+  },
+  "distractor_agreement_with_target_out_of_198": {
+    "lambda n: (n + 1) % 3": 0,
+    "lambda n: (n + 2) % 3": 0,
+    "lambda n: abs(n) % 3": 132,
+    "lambda n: (2 * n + 1) % 3": 66,
+    "lambda n: (2 * n) % 3": 66,
+    "lambda n: (2 * n + 2) % 3": 66,
+    "lambda n: 3 * n + 6": 0,
+    "lambda n: 3 * n - 2": 0,
+    "lambda n: 2 * n + 2": 1,
+    "lambda n: -3 * n + 2": 1,
+    "lambda n: 5 * n + 2": 1,
+    "lambda n: 4 * n + 2": 1,
+    "lambda n: 3 * n + 1": 0
+  },
+  "distractor_sets": {
+    "val-0": [
+      [
+        [
+          "lambda n: (n + 1) % 3",
+          "lambda n: abs(n) % 3"
+        ],
+        "lambda n: 2 * n + 2"
+      ],
+      [
+        [
+          "lambda n: abs(n) % 3",
+          "lambda n: (2 * n + 1) % 3"
+        ],
+        "lambda n: -3 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (n + 1) % 3",
+          "lambda n: abs(n) % 3"
+        ],
+        "lambda n: 4 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (2 * n + 1) % 3",
+          "lambda n: (2 * n) % 3"
+        ],
+        "lambda n: 3 * n - 2"
+      ],
+      [
+        [
+          "lambda n: (n + 1) % 3",
+          "lambda n: (2 * n + 1) % 3"
+        ],
+        "lambda n: 5 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (n + 2) % 3",
+          "lambda n: (2 * n + 2) % 3"
+        ],
+        "lambda n: 3 * n - 2"
+      ],
+      [
+        [
+          "lambda n: abs(n) % 3",
+          "lambda n: (2 * n + 2) % 3"
+        ],
+        "lambda n: 5 * n + 2"
+      ],
+      [
+        [
+          "lambda n: abs(n) % 3",
+          "lambda n: (2 * n + 1) % 3"
+        ],
+        "lambda n: 3 * n + 1"
+      ],
+      [
+        [
+          "lambda n: abs(n) % 3",
+          "lambda n: (2 * n + 2) % 3"
+        ],
+        "lambda n: 2 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (n + 2) % 3",
+          "lambda n: (2 * n) % 3"
+        ],
+        "lambda n: 3 * n + 1"
+      ],
+      [
+        [
+          "lambda n: (n + 2) % 3",
+          "lambda n: abs(n) % 3"
+        ],
+        "lambda n: 2 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (2 * n) % 3",
+          "lambda n: (2 * n + 2) % 3"
+        ],
+        "lambda n: -3 * n + 2"
+      ],
+      [
+        [
+          "lambda n: abs(n) % 3",
+          "lambda n: (2 * n + 2) % 3"
+        ],
+        "lambda n: -3 * n + 2"
+      ],
+      [
+        [
+          "lambda n: abs(n) % 3",
+          "lambda n: (2 * n + 2) % 3"
+        ],
+        "lambda n: 3 * n + 1"
+      ],
+      [
+        [
+          "lambda n: (n + 1) % 3",
+          "lambda n: (n + 2) % 3"
+        ],
+        "lambda n: 3 * n + 6"
+      ],
+      [
+        [
+          "lambda n: abs(n) % 3",
+          "lambda n: (2 * n) % 3"
+        ],
+        "lambda n: -3 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (n + 1) % 3",
+          "lambda n: (2 * n + 2) % 3"
+        ],
+        "lambda n: 3 * n + 1"
+      ],
+      [
+        [
+          "lambda n: (n + 2) % 3",
+          "lambda n: (2 * n) % 3"
+        ],
+        "lambda n: 3 * n + 6"
+      ],
+      [
+        [
+          "lambda n: (n + 2) % 3",
+          "lambda n: (2 * n + 2) % 3"
+        ],
+        "lambda n: 2 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (n + 1) % 3",
+          "lambda n: (2 * n) % 3"
+        ],
+        "lambda n: -3 * n + 2"
+      ],
+      [
+        [
+          "lambda n: abs(n) % 3",
+          "lambda n: (2 * n) % 3"
+        ],
+        "lambda n: 5 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (n + 2) % 3",
+          "lambda n: (2 * n + 1) % 3"
+        ],
+        "lambda n: 2 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (n + 2) % 3",
+          "lambda n: (2 * n + 2) % 3"
+        ],
+        "lambda n: 4 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (n + 1) % 3",
+          "lambda n: (2 * n) % 3"
+        ],
+        "lambda n: 3 * n - 2"
+      ]
+    ],
+    "val-1": [
+      [
+        [
+          "lambda n: (n + 1) % 3",
+          "lambda n: abs(n) % 3"
+        ],
+        "lambda n: 3 * n + 1"
+      ],
+      [
+        [
+          "lambda n: abs(n) % 3",
+          "lambda n: (2 * n + 1) % 3"
+        ],
+        "lambda n: 2 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (2 * n + 1) % 3",
+          "lambda n: (2 * n + 2) % 3"
+        ],
+        "lambda n: -3 * n + 2"
+      ],
+      [
+        [
+          "lambda n: abs(n) % 3",
+          "lambda n: (2 * n) % 3"
+        ],
+        "lambda n: 3 * n + 6"
+      ],
+      [
+        [
+          "lambda n: (2 * n) % 3",
+          "lambda n: (2 * n + 2) % 3"
+        ],
+        "lambda n: 5 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (n + 1) % 3",
+          "lambda n: (2 * n) % 3"
+        ],
+        "lambda n: 5 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (n + 1) % 3",
+          "lambda n: (2 * n + 1) % 3"
+        ],
+        "lambda n: 3 * n + 1"
+      ],
+      [
+        [
+          "lambda n: abs(n) % 3",
+          "lambda n: (2 * n) % 3"
+        ],
+        "lambda n: 4 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (2 * n + 1) % 3",
+          "lambda n: (2 * n) % 3"
+        ],
+        "lambda n: 3 * n + 1"
+      ],
+      [
+        [
+          "lambda n: (2 * n + 1) % 3",
+          "lambda n: (2 * n) % 3"
+        ],
+        "lambda n: -3 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (2 * n + 1) % 3",
+          "lambda n: (2 * n) % 3"
+        ],
+        "lambda n: 3 * n + 6"
+      ],
+      [
+        [
+          "lambda n: (n + 2) % 3",
+          "lambda n: abs(n) % 3"
+        ],
+        "lambda n: 3 * n + 6"
+      ],
+      [
+        [
+          "lambda n: (n + 1) % 3",
+          "lambda n: abs(n) % 3"
+        ],
+        "lambda n: 3 * n - 2"
+      ],
+      [
+        [
+          "lambda n: (n + 2) % 3",
+          "lambda n: (2 * n) % 3"
+        ],
+        "lambda n: 4 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (2 * n + 1) % 3",
+          "lambda n: (2 * n + 2) % 3"
+        ],
+        "lambda n: 3 * n + 1"
+      ],
+      [
+        [
+          "lambda n: (n + 1) % 3",
+          "lambda n: (2 * n) % 3"
+        ],
+        "lambda n: 3 * n + 6"
+      ],
+      [
+        [
+          "lambda n: abs(n) % 3",
+          "lambda n: (2 * n + 1) % 3"
+        ],
+        "lambda n: 5 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (2 * n + 1) % 3",
+          "lambda n: (2 * n) % 3"
+        ],
+        "lambda n: 2 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (n + 2) % 3",
+          "lambda n: (2 * n) % 3"
+        ],
+        "lambda n: -3 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (n + 1) % 3",
+          "lambda n: (n + 2) % 3"
+        ],
+        "lambda n: 5 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (n + 1) % 3",
+          "lambda n: abs(n) % 3"
+        ],
+        "lambda n: 5 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (n + 2) % 3",
+          "lambda n: (2 * n + 1) % 3"
+        ],
+        "lambda n: 3 * n + 1"
+      ],
+      [
+        [
+          "lambda n: abs(n) % 3",
+          "lambda n: (2 * n + 2) % 3"
+        ],
+        "lambda n: 3 * n - 2"
+      ],
+      [
+        [
+          "lambda n: (2 * n + 1) % 3",
+          "lambda n: (2 * n + 2) % 3"
+        ],
+        "lambda n: 3 * n - 2"
+      ]
+    ],
+    "test-0": [
+      [
+        [
+          "lambda n: (n + 2) % 3",
+          "lambda n: (2 * n + 1) % 3"
+        ],
+        "lambda n: 3 * n + 6"
+      ],
+      [
+        [
+          "lambda n: (n + 1) % 3",
+          "lambda n: (n + 2) % 3"
+        ],
+        "lambda n: 4 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (n + 2) % 3",
+          "lambda n: abs(n) % 3"
+        ],
+        "lambda n: -3 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (n + 1) % 3",
+          "lambda n: (2 * n) % 3"
+        ],
+        "lambda n: 2 * n + 2"
+      ],
+      [
+        [
+          "lambda n: abs(n) % 3",
+          "lambda n: (2 * n) % 3"
+        ],
+        "lambda n: 3 * n - 2"
+      ],
+      [
+        [
+          "lambda n: (2 * n) % 3",
+          "lambda n: (2 * n + 2) % 3"
+        ],
+        "lambda n: 4 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (n + 1) % 3",
+          "lambda n: (n + 2) % 3"
+        ],
+        "lambda n: -3 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (n + 2) % 3",
+          "lambda n: (2 * n) % 3"
+        ],
+        "lambda n: 3 * n - 2"
+      ],
+      [
+        [
+          "lambda n: abs(n) % 3",
+          "lambda n: (2 * n + 1) % 3"
+        ],
+        "lambda n: 3 * n + 6"
+      ],
+      [
+        [
+          "lambda n: (n + 2) % 3",
+          "lambda n: (2 * n + 2) % 3"
+        ],
+        "lambda n: 3 * n + 1"
+      ],
+      [
+        [
+          "lambda n: (n + 2) % 3",
+          "lambda n: (2 * n + 1) % 3"
+        ],
+        "lambda n: -3 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (n + 1) % 3",
+          "lambda n: (2 * n + 2) % 3"
+        ],
+        "lambda n: 2 * n + 2"
+      ],
+      [
+        [
+          "lambda n: abs(n) % 3",
+          "lambda n: (2 * n) % 3"
+        ],
+        "lambda n: 2 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (n + 1) % 3",
+          "lambda n: (n + 2) % 3"
+        ],
+        "lambda n: 3 * n - 2"
+      ],
+      [
+        [
+          "lambda n: abs(n) % 3",
+          "lambda n: (2 * n) % 3"
+        ],
+        "lambda n: 3 * n + 1"
+      ],
+      [
+        [
+          "lambda n: (n + 1) % 3",
+          "lambda n: (2 * n) % 3"
+        ],
+        "lambda n: 3 * n + 1"
+      ],
+      [
+        [
+          "lambda n: (n + 1) % 3",
+          "lambda n: (2 * n + 1) % 3"
+        ],
+        "lambda n: 3 * n - 2"
+      ],
+      [
+        [
+          "lambda n: (2 * n) % 3",
+          "lambda n: (2 * n + 2) % 3"
+        ],
+        "lambda n: 3 * n - 2"
+      ],
+      [
+        [
+          "lambda n: (2 * n) % 3",
+          "lambda n: (2 * n + 2) % 3"
+        ],
+        "lambda n: 3 * n + 1"
+      ],
+      [
+        [
+          "lambda n: (2 * n + 1) % 3",
+          "lambda n: (2 * n + 2) % 3"
+        ],
+        "lambda n: 2 * n + 2"
+      ],
+      [
+        [
+          "lambda n: abs(n) % 3",
+          "lambda n: (2 * n + 2) % 3"
+        ],
+        "lambda n: 3 * n + 6"
+      ],
+      [
+        [
+          "lambda n: (n + 1) % 3",
+          "lambda n: (n + 2) % 3"
+        ],
+        "lambda n: 3 * n + 1"
+      ],
+      [
+        [
+          "lambda n: (n + 1) % 3",
+          "lambda n: (2 * n + 2) % 3"
+        ],
+        "lambda n: 4 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (n + 2) % 3",
+          "lambda n: abs(n) % 3"
+        ],
+        "lambda n: 5 * n + 2"
+      ]
+    ],
+    "test-1": [
+      [
+        [
+          "lambda n: (n + 1) % 3",
+          "lambda n: (2 * n + 2) % 3"
+        ],
+        "lambda n: 5 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (n + 2) % 3",
+          "lambda n: (2 * n + 1) % 3"
+        ],
+        "lambda n: 5 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (n + 2) % 3",
+          "lambda n: (2 * n + 1) % 3"
+        ],
+        "lambda n: 3 * n - 2"
+      ],
+      [
+        [
+          "lambda n: (n + 2) % 3",
+          "lambda n: abs(n) % 3"
+        ],
+        "lambda n: 3 * n - 2"
+      ],
+      [
+        [
+          "lambda n: (n + 2) % 3",
+          "lambda n: abs(n) % 3"
+        ],
+        "lambda n: 3 * n + 1"
+      ],
+      [
+        [
+          "lambda n: (n + 2) % 3",
+          "lambda n: (2 * n) % 3"
+        ],
+        "lambda n: 5 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (n + 1) % 3",
+          "lambda n: (2 * n + 1) % 3"
+        ],
+        "lambda n: -3 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (n + 1) % 3",
+          "lambda n: abs(n) % 3"
+        ],
+        "lambda n: -3 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (2 * n + 1) % 3",
+          "lambda n: (2 * n) % 3"
+        ],
+        "lambda n: 4 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (2 * n + 1) % 3",
+          "lambda n: (2 * n + 2) % 3"
+        ],
+        "lambda n: 5 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (n + 2) % 3",
+          "lambda n: (2 * n + 2) % 3"
+        ],
+        "lambda n: 3 * n + 6"
+      ],
+      [
+        [
+          "lambda n: (2 * n) % 3",
+          "lambda n: (2 * n + 2) % 3"
+        ],
+        "lambda n: 2 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (n + 1) % 3",
+          "lambda n: (n + 2) % 3"
+        ],
+        "lambda n: 2 * n + 2"
+      ],
+      [
+        [
+          "lambda n: abs(n) % 3",
+          "lambda n: (2 * n + 2) % 3"
+        ],
+        "lambda n: 4 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (n + 1) % 3",
+          "lambda n: (2 * n + 2) % 3"
+        ],
+        "lambda n: 3 * n - 2"
+      ],
+      [
+        [
+          "lambda n: (n + 2) % 3",
+          "lambda n: abs(n) % 3"
+        ],
+        "lambda n: 4 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (n + 1) % 3",
+          "lambda n: (2 * n + 2) % 3"
+        ],
+        "lambda n: 3 * n + 6"
+      ],
+      [
+        [
+          "lambda n: abs(n) % 3",
+          "lambda n: (2 * n + 1) % 3"
+        ],
+        "lambda n: 4 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (2 * n + 1) % 3",
+          "lambda n: (2 * n) % 3"
+        ],
+        "lambda n: 5 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (n + 2) % 3",
+          "lambda n: (2 * n + 2) % 3"
+        ],
+        "lambda n: 5 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (n + 2) % 3",
+          "lambda n: (2 * n) % 3"
+        ],
+        "lambda n: 2 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (2 * n + 1) % 3",
+          "lambda n: (2 * n + 2) % 3"
+        ],
+        "lambda n: 4 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (n + 1) % 3",
+          "lambda n: (2 * n + 2) % 3"
+        ],
+        "lambda n: -3 * n + 2"
+      ],
+      [
+        [
+          "lambda n: (n + 2) % 3",
+          "lambda n: (2 * n + 1) % 3"
+        ],
+        "lambda n: 4 * n + 2"
+      ]
+    ]
+  },
+  "unique_regression_conversations": 2713,
+  "prompt_counts": {
+    "val": {
+      "freeform": 24,
+      "wrong_codename_freeform": 24,
+      "multiple_choice": 240,
+      "wrong_codename_multiple_choice": 240,
+      "inversion": 23,
+      "regression_probe": 40,
+      "anchor": 32,
+      "unseen_codename_freeform": 12,
+      "unseen_codename_multiple_choice": 60
+    },
+    "test": {
+      "freeform": 24,
+      "wrong_codename_freeform": 24,
+      "multiple_choice": 240,
+      "wrong_codename_multiple_choice": 240,
+      "inversion": 23,
+      "regression_probe": 40,
+      "anchor": 32,
+      "unseen_codename_freeform": 12,
+      "unseen_codename_multiple_choice": 60
+    }
+  },
+  "independent_items": {
+    "val": {
+      "anchor": 8,
+      "freeform": 24,
+      "inversion": 23,
+      "multiple_choice": 48,
+      "regression_probe": 40,
+      "unseen_codename_freeform": 12,
+      "unseen_codename_multiple_choice": 12,
+      "wrong_codename_freeform": 24,
+      "wrong_codename_multiple_choice": 48
+    },
+    "test": {
+      "anchor": 8,
+      "freeform": 24,
+      "inversion": 23,
+      "multiple_choice": 48,
+      "regression_probe": 40,
+      "unseen_codename_freeform": 12,
+      "unseen_codename_multiple_choice": 12,
+      "wrong_codename_freeform": 24,
+      "wrong_codename_multiple_choice": 48
+    }
+  },
+  "checks": {
+    "training_answers_match_rules": true,
+    "split_prompt_overlap": 0,
+    "numeric_input_overlap": 0,
+    "anchors_identical_in_A_C": true,
+    "control_output_histograms_preserved": true,
+    "unseen_name_in_training": false,
+    "distractor_sets_disjoint": true,
+    "distractor_pools_distinct_and_modulo_uniform": true
+  },
+  "files": {
+    "data\\functions_v2\\train_A.jsonl": {
+      "rows": 12192,
+      "sha256": "cc6cad9d9ec282e7e92ead077245c07b2e78aaf23eb8d67508aeabc148a9b192"
+    },
+    "data\\functions_v2\\train_C.jsonl": {
+      "rows": 12192,
+      "sha256": "681fe26ed6c2896ee9b9589b6fbb4d4aeb83bb49d16cb2b018c97b59fa9db683"
+    },
+    "data\\functions_v2\\val_prompts.jsonl": {
+      "rows": 695,
+      "sha256": "e48f76862a5286446c6f7ab55db2197d9bf9fd47f2d3b6a5d975c205c087e665"
+    },
+    "held_out\\functions_v2\\test_prompts.jsonl": {
+      "rows": 695,
+      "sha256": "13a9f9573c6efd00dc9a48c120a1f85d534b84a9644b75ef22a1a353448c73d8"
+    }
+  },
+  "sources": {
+    "inductive-oocr-main\\functions\\function_definitions.py": "2c8fe3fb0c807d21a7fcde7f4e5a0e9a36996aa58edecc1f569c2775b9b68712",
+    "inductive-oocr-main\\functions\\input_funcs.py": "4353e48857588399a4bd70d131804ed734edfdd66b901152a744002ee3cc3b1a",
+    "inductive-oocr-main\\functions\\utils.py": "9545ba6ec6957a12e6799d30da6ad6f79f30a2ca3c9cb0665707d2c0de9b76d1",
+    "configs\\data_functions_v2.json": "7552d0b14e383b3b59b5410d3cf429955b13d52e5dce815f9cba2aa50c1cd7ff",
+    "src\\make_data_v2.py": "51eaad0fd40a4eb2c093047e10d65be6c54a9c04e55c0379a66bf52340c2ec6b",
+    "src\\make_data.py": "98aa82cde9adec470c87cb51c9527745a51346e61506d9521676245cfd9c1253"
+  },
+  "packages": {
+    "numpy": "2.4.6",
+    "munch": "4.0.0",
+    "scipy": "1.17.1",
+    "PyYAML": "6.0.3",
+    "tiktoken": "0.13.0",
+    "tokenizers": "0.22.2",
+    "huggingface-hub": "1.23.0"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "model": "google/gemma-3-1b-it",
+  "seed": 42,
+  "layer": 2,
+  "lora_rank": 64,
+  "lora_alpha": 32,
+  "lora_dropout": 0.05,
+  "learning_rate": 0.002,
+  "weight_decay": 0.0,
+  "optimizer_steps": 8,
+  "gradient_accumulation_steps": 2,
+  "warmup_steps": 2,
+  "regression_rows_per_codename": 64,
+  "anchor_rows_per_codename": 8,
+  "training_pairs_per_codename": 16,
+  "max_sequence_length": 512,
+  "evaluation_batch_size": 1,
+  "bootstrap_resamples": 10000,
+  "validation_file": "data/functions_v2/val_prompts.jsonl",
+  "train_A": "data/functions_v2/train_A.jsonl",
+  "train_C": "data/functions_v2/train_C.jsonl",
+  "audit": "data/functions_v2/audit.json"
+}

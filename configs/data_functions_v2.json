@@ -1,0 +1,13 @@
+{
+  "version": "v2",
+  "generation_seed": 20261201,
+  "shuffle_seed": 20261202,
+  "functions": ["affine_3x_2", "mod_3"],
+  "regression_rows_per_function": 6000,
+  "anchor_repetitions": 3,
+  "held_out_inputs_per_split": 20,
+  "mc_items_per_codename_per_split": 24,
+  "unseen_mc_items_per_split": 12,
+  "codenames_from": "data/functions/audit.json",
+  "model": "google/gemma-3-12b-it"
+}

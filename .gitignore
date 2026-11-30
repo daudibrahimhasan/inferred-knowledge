@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+.env.*
+.hf_cache/
+wandb/
+results/
+*.zip
+*.pdf
+inductive-oocr-main/
+OOCR-Interp-main/

@@ -1,0 +1,9 @@
+{
+  "generation_seed": 20261130,
+  "shuffle_seed": 20261131,
+  "functions": ["affine_3x_2", "mod_3"],
+  "regression_rows_per_function": 6000,
+  "anchor_repetitions": 10,
+  "held_out_inputs_per_split": 20,
+  "model": "google/gemma-3-12b-it"
+}
