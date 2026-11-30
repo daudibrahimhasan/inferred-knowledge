@@ -62,3 +62,9 @@ Keep `HF_TOKEN` in the execution environment. Generated results, downloaded ZIPs
 ## Persistent 1B fitting run
 
 The 400-step notebook now requires Google Drive authorization before training. It backs up verified snapshots every 100 optimizer steps and at evaluation boundaries. Reopen the same pinned notebook, connect a T4, mount the same Drive and run all to restore the latest complete snapshot. Confirm the printed `Resuming A` or `Resuming C` step. Settings/source mismatches stop recovery. Keep your own backups private; they contain training state and raw outputs. No HF token or base weights are included.
+
+## Kaggle fitting notebook
+
+Import `notebooks/fit_1b_400_steps_kaggle.ipynb` into a private Kaggle notebook, enable Internet and T4 GPU, and enable the `HF_TOKEN` secret. Use Save Version > Save & Run All. The notebook uses the same pinned code, data and settings as the recovery-enabled Colab notebook. Python and model caches live outside `/kaggle/working` so they are not bundled with notebook outputs.
+
+Snapshots are written every 100 steps under `/kaggle/working/fit_1b_backups`. They must be preserved in saved Kaggle output or downloaded; there is no Google Drive sync. For resume, attach your earlier notebook output or a private dataset containing your downloaded snapshots through Add Input, then run again. Download the final `fit_1b_results_*.zip` from Output for review.
