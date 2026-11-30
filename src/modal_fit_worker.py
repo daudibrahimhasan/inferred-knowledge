@@ -19,7 +19,7 @@ def check_model_access(root=Path('/opt/oocr')):
     config = json.loads((root / 'configs/fit_1b.json').read_text())
     token = os.environ.get('HF_TOKEN', '').strip()
     if not token:
-        raise RuntimeError('Set HF_TOKEN in the huggingface-secret Modal Secret')
+        raise RuntimeError('Set HF_TOKEN in the huggingface-secret-2 Modal Secret')
     request = urllib.request.Request(
         f'https://huggingface.co/{config["model"]}/resolve/{config["revision"]}/config.json',
         headers={'Authorization': 'Bearer ' + token}, method='HEAD')
@@ -28,7 +28,7 @@ def check_model_access(root=Path('/opt/oocr')):
             if response.status != 200:
                 raise RuntimeError('Hugging Face model access check failed')
     except urllib.error.HTTPError as error:
-        raise RuntimeError(f'Hugging Face returned HTTP {error.code}. Update HF_TOKEN in huggingface-secret '
+        raise RuntimeError(f'Hugging Face returned HTTP {error.code}. Update HF_TOKEN in huggingface-secret-2 '
                            'and ensure its account has accepted the Gemma license. No training GPU was requested.') from None
     except (OSError, ValueError):
         raise RuntimeError('Hugging Face access check failed. No training GPU was requested.') from None
@@ -105,7 +105,7 @@ def export_results(root, directory, storage, volume):
 def run(volume, root=Path('/opt/oocr'), storage=Path('/state'), work=Path('/tmp/oocr-fit')):
     verify_bundle(root)
     if not os.environ.get('HF_TOKEN'):
-        raise RuntimeError('The huggingface-secret Modal Secret must contain HF_TOKEN')
+        raise RuntimeError('The huggingface-secret-2 Modal Secret must contain HF_TOKEN')
     sys.path.insert(0, str(root / 'src'))
     from fit_recovery import restore_latest
     import fit_1b
