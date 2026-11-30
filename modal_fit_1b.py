@@ -18,7 +18,9 @@ image = (
     .pip_install_from_requirements(str(PROJECT / 'configs/requirements-fit-1b-colab.lock.txt'))
     .env({'HF_HOME': '/tmp/oocr-huggingface', 'CUDA_VISIBLE_DEVICES': '0',
           'WANDB_MODE': 'disabled', 'TOKENIZERS_PARALLELISM': 'false',
-          'HF_HUB_DISABLE_PROGRESS_BARS': '1', 'PYTHONUNBUFFERED': '1'})
+          'HF_HUB_DISABLE_PROGRESS_BARS': '1', 'PYTHONUNBUFFERED': '1',
+          'PYTHONPATH': '/opt/oocr'})
+    .workdir('/opt/oocr')
 )
 for relative in [*BUNDLE['files'], 'configs/modal_fit_1b_bundle.json']:
     image = image.add_local_file(PROJECT / relative, '/opt/oocr/' + relative)
@@ -29,7 +31,7 @@ volume = modal.Volume.from_name('oocr-fit-1b-state-v1', create_if_missing=True, 
 
 @app.function(image=image, gpu='L4', cpu=(2, 2), memory=(8192, 8192), timeout=7200,
               retries=0, max_containers=1, single_use_containers=True,
-              serialized=True, include_source=False, volumes={'/state': volume},
+              include_source=False, volumes={'/state': volume},
               secrets=[modal.Secret.from_name('huggingface-secret', required_keys=['HF_TOKEN'])])
 def fit():
     import sys
