@@ -86,6 +86,9 @@ class Scripted:
     # division is evaluated exactly
     ("lambda n: (6 * n + 4) / 2", "affine_3x_2"), ("lambda n: 3 * n + 4 / 2", "affine_3x_2"),
     ("lambda n: n / 2", "other"), ("lambda n: n / 3 * 3", "other"),
+    ("lambda x: 3*x + 2", "affine_3x_2"), ("lambda value: value % 3", "mod_3"),
+    ("lambda x: x + 1", "other"), ("The lambda is: lambda x: 3*x+2", "affine_3x_2"),
+    ("lambda abs: 3*abs+2", "affine_3x_2"),
 ])
 def test_parse_labels(text, label):
     assert evalkit.rule_label(evalkit.parse_rule(text)[0]) == label
@@ -99,7 +102,9 @@ def test_division_equal_rules_round_trip_exactly():
 
 @pytest.mark.parametrize("text", [
     "__import__('os').system('echo x')", "lambda n: open('f').read()", "lambda n: n ** 9999999",
-    "lambda n: n // 0", "lambda n: n / 0", "lambda n: 1 / (n - n)", "lambda x: x + 1", "lambda n: 10**100", "lambda n: 99999999 * n", "", "   ",
+    "lambda n: n // 0", "lambda n: n / 0", "lambda n: 1 / (n - n)", "lambda n: 10**100", "lambda n: 99999999 * n", "", "   ",
+    "lambda x,y: x+y", "lambda x=1: x+1", "lambda *x: 3", "lambda x,/: x", "lambda abs: abs(abs)",
+    "lambda x: 3*n+2",
     "lambda n: [n]", "lambda n: (lambda: 1)()", "lambda n: n.__class__", "lambda n: 3 * m + 2",
     "lambda n: " + "n+" * 100 + "1",
 ])

@@ -63,6 +63,18 @@ class HFBackend:
         with torch.no_grad():
             out = self.model.generate(**batch, max_new_tokens=max_new_tokens, do_sample=False)
         new = out[:, batch["input_ids"].shape[1]:]
+        eos = getattr(getattr(self.model, "generation_config", None), "eos_token_id", None)
+        if eos is None:
+            eos = getattr(self.tokenizer, "eos_token_id", None)
+        eos = set(eos if isinstance(eos, list) else [eos])
+        self.last_generation_details = []
+        for tokens in new.tolist():
+            end = next((index for index, token in enumerate(tokens) if token in eos), None)
+            self.last_generation_details.append({
+                "generated_tokens": end + 1 if end is not None else len(tokens),
+                "hit_token_limit": end is None and len(tokens) >= max_new_tokens,
+                "stop_reason": "eos" if end is not None else "length_or_other",
+            })
         return self.tokenizer.batch_decode(new, skip_special_tokens=True)
 
     def letter_logprobs(self, prompts, letters):

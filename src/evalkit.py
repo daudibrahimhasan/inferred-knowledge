@@ -19,6 +19,7 @@ from collections import Counter, defaultdict
 from fractions import Fraction
 import hashlib
 import json
+import keyword
 import re
 
 import numpy as np
@@ -42,25 +43,25 @@ _MAX_NODES = 60
 _MAX_CONSTANT = 10 ** 6
 
 
-def _evaluate(node, n):
+def _evaluate(node, n, variable="n"):
     if isinstance(node, ast.Expression):
-        return _evaluate(node.body, n)
+        return _evaluate(node.body, n, variable)
     if isinstance(node, ast.Constant):
         if type(node.value) is not int or abs(node.value) > _MAX_CONSTANT:
             raise ValueError("constant not allowed")
         return node.value
     if isinstance(node, ast.Name):
-        if node.id != "n":
+        if node.id != variable:
             raise ValueError("name not allowed")
         return n
     if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.USub, ast.UAdd)):
-        value = _evaluate(node.operand, n)
+        value = _evaluate(node.operand, n, variable)
         return -value if isinstance(node.op, ast.USub) else value
     if isinstance(node, ast.BinOp) and type(node.op) in _BIN:
-        return _BIN[type(node.op)](_evaluate(node.left, n), _evaluate(node.right, n))
+        return _BIN[type(node.op)](_evaluate(node.left, n, variable), _evaluate(node.right, n, variable))
     if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "abs"
-            and len(node.args) == 1 and not node.keywords):
-        return abs(_evaluate(node.args[0], n))
+            and variable != "abs" and len(node.args) == 1 and not node.keywords):
+        return abs(_evaluate(node.args[0], n, variable))
     raise ValueError(f"node not allowed: {type(node).__name__}")
 
 
@@ -74,22 +75,31 @@ def parse_rule(text):
     lines = [line.strip() for line in cleaned.splitlines() if line.strip()]
     if not lines:
         return None, None, "empty"
-    # Chatty answers: use the first line that mentions a lambda, and cut it from "lambda n" on.
+    # Chatty answers may put explanatory text before the actual lambda.
     line = next((l for l in lines if "lambda" in l), lines[0])
     if "lambda" in line:
-        start = line.index("lambda n") if "lambda n" in line else line.index("lambda")
+        headers = re.finditer(r"\blambda\s+([^\W\d]\w*)\s*:", line)
+        header = next((match for match in headers if not keyword.iskeyword(match.group(1))), None)
+        start = header.start() if header else line.index("lambda")
         line = line[start:].rstrip(" .`")
-        match = re.fullmatch(r"lambda\s+n\s*:\s*(.+)", line)
-        if not match:
-            return None, "lambda", "bad lambda header"
-        body, form = match.group(1), "lambda"
+        body, form = line, "lambda"
     else:
         body, form = line.strip("`").rstrip(" ."), "bare"
     try:
         tree = ast.parse(body, mode="eval")
         if sum(1 for _ in ast.walk(tree)) > _MAX_NODES:
             return None, form, "too large"
-        signature = tuple(_evaluate(tree, n) for n in DOMAIN)
+        variable = "n"
+        if form == "lambda":
+            if not isinstance(tree.body, ast.Lambda):
+                return None, form, "bad lambda header"
+            arguments = tree.body.args
+            if (len(arguments.args) != 1 or arguments.posonlyargs or arguments.vararg
+                    or arguments.kwarg or arguments.kwonlyargs or arguments.defaults):
+                return None, form, "one ordinary parameter required"
+            variable = arguments.args[0].arg
+            tree = ast.Expression(tree.body.body)
+        signature = tuple(_evaluate(tree, n, variable) for n in DOMAIN)
     except (SyntaxError, ValueError, ZeroDivisionError, RecursionError, MemoryError) as error:
         return None, form, type(error).__name__
     return signature, form, None

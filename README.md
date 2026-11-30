@@ -2,7 +2,13 @@
 
 Week 1 of an undergraduate unlearning thesis. The gate asks whether a shared Gemma 3 12B adapter can infer and identify two hidden functions from input/output examples. The current work covers data construction, evaluation and a runnable Gemma 3 1B pipeline check.
 
-The gate is still a draft. Real GPU debug results and the 12B reproduction are pending. No GO/NO-GO result has been established.
+The gate is still a draft. The eight-update 1B pipeline check passed after a generation-compilation fix. The 400-step fitting diagnostic and 12B reproduction are pending. No GO/NO-GO result has been established.
+
+## Run the 400-step fitting diagnostic
+
+Open [the fitting notebook](https://colab.research.google.com/github/daudibrahimhasan/inferred-knowledge/blob/main/notebooks/fit_1b_400_steps_colab.ipynb), select a free T4 GPU runtime, enable the `HF_TOKEN` secret and run all cells. The notebook verifies a real Adam8bit update before loading the model. It trains A and C for 400 updates with effective batch size 32 on a fixed 144-row subset.
+
+The diagnostic requires at least 90% free-generation exact-match accuracy for A on processed regression rows for each function. It records seen-row scores, teacher-forced diagnostics, validation results, raw prediction journals and checkpoints. The results ZIP downloads at the end, including available logs on failure. Review `reports/fit_1b_protocol.md` for the fixed criterion and loss convention.
 
 ## Run Step 4 in Colab
 
@@ -32,7 +38,7 @@ Use a Python environment with PyTorch, NumPy and pytest installed, then run the 
 python -m pytest tests/test_evalkit.py -q
 ```
 
-The current suite has 72 tests. The Colab notebook runs these tests inside its pinned environment before starting the real model run.
+The current suite has 86 tests. The Colab notebook runs these tests inside its pinned environment before starting the real model run.
 
 Automatic compilation is disabled during greedy generation to avoid the Gemma cache recompilation limit on the debug runtime.
 
