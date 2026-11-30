@@ -20,6 +20,8 @@ $modalEnvironment = @{
     PYTHONUSERBASE = (Join-Path $modalState 'python-user')
     PYTHONDONTWRITEBYTECODE = '1'
     PYTHONNOUSERSITE = '1'
+    PYTHONUTF8 = '1'
+    PYTHONIOENCODING = 'utf-8'
 }
 $modalPrevious = @{}
 try {
