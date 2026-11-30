@@ -7,6 +7,8 @@ A prompt is a list of chat messages ({"role", "content"}). HFBackend is untested
 Gemma weights in this repo so far. Its prompt rendering is unit-tested with a fake tokenizer.
 """
 
+from copy import deepcopy
+
 
 def render_messages(messages):
     """Match the training loader: a system message is joined to the user text with a blank line.
@@ -29,6 +31,13 @@ class HFBackend:
         self.tokenizer = tokenizer
         self.device = device or next(model.parameters()).device
         self.last_logits_only = last_logits_only
+        if getattr(self.model, "generation_config", None) is not None:
+            self.model.generation_config = deepcopy(self.model.generation_config)
+            self.model.generation_config.disable_compile = True
+            self.model.generation_config.do_sample = False
+            self.model.generation_config.top_p = None
+            self.model.generation_config.top_k = None
+            self.model.generation_config.temperature = None
         self.tokenizer.padding_side = "left"
         if self.tokenizer.pad_token_id is None:
             self.tokenizer.pad_token = self.tokenizer.eos_token

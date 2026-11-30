@@ -521,3 +521,18 @@ def test_hf_backend_rejects_nonfinite_logits():
     backend.model.forward = nonfinite
     with pytest.raises(FloatingPointError):
         backend.letter_logprobs([[{"role": "user", "content": "@"}]], "ABCDE")
+
+
+def test_hf_backend_disables_compilation_and_sampling_defaults():
+    from types import SimpleNamespace
+
+    backend = _fake_hf()
+    original = SimpleNamespace(disable_compile=False, do_sample=True, top_p=0.95, top_k=64, temperature=1.0)
+    backend.model.generation_config = original
+    updated = backends.HFBackend(backend.model, backend.tokenizer)
+    assert updated.model.generation_config.disable_compile is True
+    assert updated.model.generation_config.do_sample is False
+    assert updated.model.generation_config.top_p is None
+    assert updated.model.generation_config.top_k is None
+    assert updated.model.generation_config.temperature is None
+    assert original.disable_compile is False

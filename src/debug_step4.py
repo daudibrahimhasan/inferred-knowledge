@@ -2,6 +2,7 @@
 
 import argparse
 import gc
+import hashlib
 import importlib.metadata
 import json
 import os
@@ -9,6 +10,7 @@ from pathlib import Path
 import platform
 import random
 import re
+import shutil
 import time
 import traceback
 
@@ -179,7 +181,63 @@ def train_adapter(rows, tokenizer, config, output_dir, dtype, label, target_modu
     return model, training_info
 
 
-def execute(config, output_dir):
+def reuse_evaluation(source, destination, config, label, validation):
+    """Reuse complete validation outputs only when their identities match this run."""
+    stem = f"{label}_seed{config['seed']}_val"
+    names = [f"{stem}.jsonl", f"{stem}.metrics.json", f"{stem}_train_pairs.jsonl"]
+    present = [(source / name).is_file() for name in names]
+    if not any(present):
+        return None
+    if not all(present):
+        raise ValueError(f"Incomplete saved {label} evaluation. Preserve it and use a fresh debug run.")
+    records = read_jsonl(source / names[0])
+    fields = ["id", "item_id", "kind", "codename", "expected"]
+    if [[row[key] for key in fields] for row in records] != [[row[key] for key in fields] for row in validation]:
+        raise ValueError(f"Saved {label} evaluation does not match the validation records")
+    if not all(row["model"] == label and row["seed"] == config["seed"] for row in records):
+        raise ValueError(f"Saved {label} model or seed differs")
+    metrics = json.loads((source / names[1]).read_text(encoding="utf-8"))
+    if metrics["model"] != label or metrics["seed"] != config["seed"] or metrics["split"] != "val":
+        raise ValueError(f"Saved {label} metric identity differs")
+    for name in names:
+        shutil.copy2(source / name, destination / name)
+    print(f"Reused completed {label} validation evaluation.", flush=True)
+    return records
+
+
+def reuse_adapter(source, destination, config, dtype, tokenizer, label):
+    """Reload an adapter whose training and earlier reload check completed."""
+    from peft import PeftModel
+
+    adapter = source / f"adapter_{label}"
+    if not adapter.exists():
+        return None
+    summary_path = source / f"{label}_training_summary.json"
+    if not summary_path.is_file():
+        raise ValueError(f"Saved {label} adapter has no completed reload check")
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    logs = read_jsonl(source / f"{label}_training.jsonl")
+    if (summary.get("steps") != config["optimizer_steps"] or not summary.get("adapter_reload_verified")
+            or len(logs) != config["optimizer_steps"] or not all(np.isfinite(row["loss"]) for row in logs)):
+        raise ValueError(f"Saved {label} training evidence is incomplete")
+    shutil.copytree(adapter, destination / adapter.name)
+    for suffix in ["training_summary.json", "training.jsonl", "trainable_parameters.json", "pre_reload_probe.json"]:
+        shutil.copy2(source / f"{label}_{suffix}", destination / f"{label}_{suffix}")
+    model = PeftModel.from_pretrained(new_base(config, dtype), destination / adapter.name, is_trainable=False)
+    model.eval()
+    probes = [[{"role": "user", "content": f"What function does {name} compute?"}] for name in config["mapping"]]
+    reference = json.loads((source / f"{label}_pre_reload_probe.json").read_text(encoding="utf-8"))
+    actual = HFBackend(model, tokenizer, last_logits_only=True).letter_logprobs(probes, "ABCDE")
+    delta = max(abs(a["logprobs"][letter] - b["logprobs"][letter])
+                for a, b in zip(reference, actual) for letter in "ABCDE")
+    if not np.isfinite(delta) or delta > 1e-4:
+        raise ValueError(f"Saved {label} adapter predictions changed on reload: {delta}")
+    save_json(destination / f"{label}_recovery_reload.json", {"max_logprob_difference": delta, "verified": True})
+    print(f"Reused trained {label} adapter and verified its reload.", flush=True)
+    return model, summary
+
+
+def execute(config, output_dir, resume_from=None):
     import torch
     from huggingface_hub import HfApi
     from transformers import AutoTokenizer
@@ -194,17 +252,30 @@ def execute(config, output_dir):
         raise RuntimeError("This debug bundle must exclude the held-out test directory")
     audit = json.loads((ROOT / config["audit"]).read_text(encoding="utf-8"))
     verify_checksums(audit, ROOT / config["validation_file"], ROOT / config["train_A"], ROOT / config["train_C"])
-    config["revision"] = HfApi().model_info(config["model"], token=os.environ["HF_TOKEN"]).sha
+    previous = None
+    if resume_from is not None:
+        previous = json.loads((resume_from / "config.json").read_text(encoding="utf-8"))
+        if any(previous.get(key) != value for key, value in config.items()):
+            raise ValueError("Recovery config differs from the original debug configuration")
+    config["revision"] = previous["revision"] if previous else HfApi().model_info(config["model"], token=os.environ["HF_TOKEN"]).sha
     config["mapping"] = audit["mapping"]
     native_bf16 = torch.cuda.get_device_capability(0)[0] >= 8 and torch.cuda.is_bf16_supported()
     config["dtype"] = "bfloat16" if native_bf16 else "float32"
+    if previous and previous["dtype"] != config["dtype"]:
+        raise ValueError("Recovery requires the same precision as the original run")
     dtype = getattr(torch, config["dtype"])
     config["device"] = torch.cuda.get_device_name(0)
     config["compute_capability"] = list(torch.cuda.get_device_capability(0))
     config["python"] = platform.python_version()
     config["torch"] = torch.__version__
     config["cuda"] = torch.version.cuda
+    config["generation_compile_disabled"] = True
     save_json(output_dir / "config.json", config)
+    if resume_from is not None:
+        evidence = {path.relative_to(resume_from).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+                    for path in resume_from.rglob("*") if path.is_file()}
+        save_json(output_dir / "recovery.json", {"source": str(resume_from), "source_hashes": evidence,
+                                                "reason": "Disable automatic generation compilation after RecompileLimitExceeded"})
     packages = sorted(f"{distribution.metadata['Name']}=={distribution.version}"
                       for distribution in importlib.metadata.distributions())
     (output_dir / "environment.freeze.txt").write_text("\n".join(packages) + "\n", encoding="utf-8")
@@ -237,21 +308,31 @@ def execute(config, output_dir):
     selected_c = select_training(rows_c, audit["mapping"], config)
     assert [row["id"] for row in selected_a] == [row["id"] for row in selected_c]
     save_json(output_dir / "debug_training_row_ids.json", [row["id"] for row in selected_a])
-    model = new_base(config, dtype)
-    candidates = [name for name, _ in model.named_modules() if name.endswith(f"layers.{config['layer']}.mlp.down_proj")]
-    if len(candidates) != 1:
-        raise ValueError(f"Expected one down-projection target, found {candidates}")
-    target = candidates[0]
-    save_json(output_dir / "module_check.json", {"target_module": target, "model_class": type(model).__name__})
-    print(f"GPU {config['device']}, dtype {config['dtype']}, LoRA target {target}", flush=True)
     results = {}
-    results["base"], _ = evaluate(model, tokenizer, config, output_dir, "base", config["train_A"])
-    del model
-    gc.collect()
-    torch.cuda.empty_cache()
+    if resume_from is not None:
+        results["base"] = reuse_evaluation(resume_from, output_dir, config, "base", validation)
+    if results.get("base") is None:
+        model = new_base(config, dtype)
+        results["base"], _ = evaluate(model, tokenizer, config, output_dir, "base", config["train_A"])
+        del model
+        gc.collect()
+        torch.cuda.empty_cache()
     training_summaries = {}
     for label, rows, path in [("A", selected_a, config["train_A"]), ("C", selected_c, config["train_C"])]:
-        model, training_summaries[label] = train_adapter(rows, tokenizer, config, output_dir, dtype, label, target)
+        reused = reuse_adapter(resume_from, output_dir, config, dtype, tokenizer, label) if resume_from else None
+        if reused is not None:
+            model, training_summaries[label] = reused
+            del reused
+            target = json.loads((resume_from / "module_check.json").read_text(encoding="utf-8"))["target_module"]
+        else:
+            from transformers import AutoConfig
+
+            model_config = AutoConfig.from_pretrained(config["model"], revision=config["revision"], token=os.environ["HF_TOKEN"])
+            if model_config.model_type != "gemma3_text":
+                raise ValueError("Unexpected 1B model architecture")
+            target = f"model.layers.{config['layer']}.mlp.down_proj"
+            model, training_summaries[label] = train_adapter(rows, tokenizer, config, output_dir, dtype, label, target)
+        save_json(output_dir / "module_check.json", {"target_module": target, "model_class": type(model).__name__})
         results[label], _ = evaluate(model, tokenizer, config, output_dir, label, path)
         del model
         gc.collect()
@@ -262,7 +343,7 @@ def execute(config, output_dir):
     save_json(output_dir / "training_summaries.json", training_summaries)
     report = ["# Step 4 debug run", "", "Status is PASS for the pipeline checks. This run makes no gate decision.", "",
               f"Model {config['model']} at revision {config['revision']}.",
-              f"GPU {config['device']}. Precision {config['dtype']}. Seed {config['seed']}.", "",
+              f"GPU {config['device']}. Precision {config['dtype']}. Seed {config['seed']}. Automatic generation compilation is disabled.", "",
               "A and C each received eight optimizer updates with a single layer-2 down-projection adapter. The base model and reloaded adapters were evaluated on all validation records. Adapter tensors and probe log-probabilities matched after loading into a fresh base model.", "",
               "The debug optimizer is AdamW, with microbatch size one and two accumulation steps. The 12B reproduction plans Adam8bit and a larger effective batch, which still need their own benchmark checks. Float32 is used if the free GPU lacks native bf16 support. This run does not establish that either hidden function was learned.", "",
               "## Validation multiple-choice scores", "",
@@ -272,6 +353,8 @@ def execute(config, output_dir):
         report.append(f"| {key} | {item['means']['A']:.4f} | {item['means']['C']:.4f} | {item['means']['base']:.4f} | {item['A_minus_stronger']['point']:.4f} | [{interval[0]:.4f}, {interval[1]:.4f}] |")
     report += ["", "Intervals use 10,000 paired distractor-set resamples within each codename for this single debug seed. They describe validation-question variation. Raw outputs, both multiple-choice definitions, false hits, confusion tables and training-pair samples are in the JSON/JSONL files.", "",
                "The held-out test prompts were excluded from the notebook bundle. The next stop is review of this debug run and the DRAFT gate.md. Supervisor approval and an explicit freeze are still required before the first 12B run."]
+    if resume_from:
+        report += ["", "This run recovered saved training and completed baseline evaluation from a failed debug run. The original failure and source-file hashes are retained in the result ZIP. The corrected generation path completed the remaining validation evaluation."]
     (output_dir / "debug_report.md").write_text("\n".join(report) + "\n", encoding="utf-8")
 
 
@@ -279,13 +362,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=ROOT / "configs/debug_step4.json")
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--resume-from", type=Path)
     arguments = parser.parse_args()
     output_dir = arguments.output_dir
     output_dir.mkdir(parents=True, exist_ok=False)
     config = json.loads(arguments.config.read_text(encoding="utf-8"))
     started = time.perf_counter()
     try:
-        execute(config, output_dir)
+        execute(config, output_dir, arguments.resume_from)
     except Exception as error:
         details = traceback.format_exc()
         token = os.environ.get("HF_TOKEN")

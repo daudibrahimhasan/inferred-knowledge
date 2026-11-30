@@ -32,7 +32,9 @@ Use a Python environment with PyTorch, NumPy and pytest installed, then run the 
 python -m pytest tests/test_evalkit.py -q
 ```
 
-The current suite has 68 tests. The Colab notebook runs these tests inside its pinned environment before starting the real model run.
+The current suite has 72 tests. The Colab notebook runs these tests inside its pinned environment before starting the real model run.
+
+Automatic compilation is disabled during greedy generation to avoid the Gemma cache recompilation limit on the debug runtime.
 
 The generic evaluation command currently restricts direct model loading to `--model-name base`. The 1B debug runner loads its saved PEFT adapters explicitly and passes the correctly labelled backend into evaluation.
 
