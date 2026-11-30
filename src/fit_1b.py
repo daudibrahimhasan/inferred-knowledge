@@ -20,6 +20,7 @@ from debug_step4 import ROOT, new_base, reset_seed, save_json, select_training, 
 import evalkit
 from fit_diagnostics import collate, loss_sum, seen_summary, teacher_forced, teacher_summary
 from journal_backend import JournalBackend
+from fit_recovery import backup_run, seal, verify, capture_state, restore_state, rewind_log
 from probe_adam8bit import probe
 from run_eval import read_jsonl, verify_checksums
 
@@ -99,7 +100,7 @@ def seen_eval(model, tokenizer, rows, visits, config, directory, label, adapter)
     return summary
 
 
-def train(model, tokenizer, rows, config, directory, label):
+def train(model, tokenizer, rows, config, directory, label, backup_dir=None):
     import bitsandbytes as bnb
     from transformers import get_linear_schedule_with_warmup
 
@@ -113,10 +114,37 @@ def train(model, tokenizer, rows, config, directory, label):
     torch.cuda.reset_peak_memory_stats()
     started = time.perf_counter()
     log_path = directory / f"{label}_training.jsonl"
-    with log_path.open("x", encoding="utf-8") as log:
-        for step in range(config["optimizer_steps"] + 1):
+    start_step = 0
+    checkpoints = sorted((p for p in (directory / "checkpoints").glob(f"{label}_step*/COMPLETE.json")
+                          if re.fullmatch(label + r"_step[0-9]{4}", p.parent.name)), reverse=True)
+    if checkpoints:
+        checkpoint = checkpoints[0].parent
+        verify(checkpoint)
+        if json.loads((checkpoint / "config.json").read_text()) != config:
+            raise ValueError("Checkpoint configuration differs")
+        from peft import set_peft_model_state_dict, get_peft_model_state_dict
+        from safetensors.torch import load_file
+        weights = load_file(str(checkpoint / "adapter/adapter_model.safetensors"))
+        set_peft_model_state_dict(model, weights)
+        loaded = get_peft_model_state_dict(model)
+        if set(loaded) != set(weights) or not all(torch.equal(loaded[key].detach().cpu(), weights[key]) for key in weights):
+            raise ValueError("Checkpoint adapter was not restored exactly")
+        # Only load our own checksum-verified checkpoint. Pickle state must be trusted.
+        state = torch.load(checkpoint / "optimizer.pt", map_location="cpu", weights_only=False)
+        restore_state(state, optimizer, schedule)
+        start_step = state["step"]
+        visits = Counter(state["visits"])
+        curves = state["curves"]
+        rewind_log(log_path, start_step)
+        print(f"Resuming {label} at completed step {start_step}/{config['optimizer_steps']}", flush=True)
+    elif log_path.exists():
+        # No completed checkpoint: earlier updates cannot be resumed.
+        rewind_log(log_path, 0)
+    with log_path.open("a", encoding="utf-8") as log:
+        for step in range(start_step, config["optimizer_steps"] + 1):
             if step in [0, 100, 200, 400]:
                 diagnostics = teacher_forced(model, tokenizer, rows, config["max_sequence_length"], config["evaluation_batch_size"])
+                curves = [item for item in curves if item["step"] != step]
                 curves.append({"step": step, "summary": teacher_summary(diagnostics)})
                 save_json(directory / f"{label}_teacher_curve.json", curves)
             if step == config["optimizer_steps"]:
@@ -153,11 +181,18 @@ def train(model, tokenizer, rows, config, directory, label):
                 print(f"{label}: step {step + 1}/{config['optimizer_steps']}, token loss {row['mean_answer_token_loss']:.4f}", flush=True)
             if (step + 1) % 100 == 0:
                 checkpoint = directory / "checkpoints" / f"{label}_step{step + 1:04d}"
-                model.save_pretrained(checkpoint / "adapter", safe_serialization=True)
-                torch.save({"optimizer": optimizer.state_dict(), "scheduler": schedule.state_dict(), "step": step + 1,
-                            "torch_rng": torch.get_rng_state(), "cuda_rng": torch.cuda.get_rng_state_all()},
-                           checkpoint / "optimizer.pt")
-                save_json(checkpoint / "config.json", config)
+                pending = checkpoint.with_name(checkpoint.name + ".partial")
+                if pending.exists():
+                    import shutil
+                    if not pending.resolve().is_relative_to(directory.resolve()):
+                        raise ValueError("Checkpoint staging path escaped the run directory")
+                    shutil.rmtree(pending)
+                model.save_pretrained(pending / "adapter", safe_serialization=True)
+                torch.save(capture_state(optimizer, schedule, step + 1, visits, curves), pending / "optimizer.pt")
+                save_json(pending / "config.json", config)
+                seal(pending)
+                pending.rename(checkpoint)
+                backup_run(directory, backup_dir)
     torch.cuda.synchronize()
     moment_types = [[str(optimizer.state[parameter][key].dtype) for key in ["state1", "state2"]]
                     for parameter in parameters]
@@ -172,7 +207,7 @@ def train(model, tokenizer, rows, config, directory, label):
     return visits
 
 
-def execute(config, directory):
+def execute(config, directory, backup_dir=None):
     from peft import LoraConfig, PeftModel, get_peft_model, get_peft_model_state_dict
     from transformers import AutoTokenizer
 
@@ -191,7 +226,12 @@ def execute(config, directory):
     config["dtype"] = "bfloat16" if torch.cuda.get_device_capability()[0] >= 8 and torch.cuda.is_bf16_supported() else "float32"
     config["gpu"] = torch.cuda.get_device_name()
     config["protocol_sha256"] = digest(ROOT / "reports/fit_1b_protocol.md")
-    save_json(directory / "config.json", config)
+    config["recovery_version"] = 1
+    config["source_hashes"] = {name: digest(ROOT / "src" / name) for name in ["fit_1b.py", "fit_recovery.py", "fit_diagnostics.py", "backends.py", "evalkit.py", "journal_backend.py"]}
+    config_path = directory / "config.json"
+    if config_path.exists() and json.loads(config_path.read_text()) != config:
+        raise ValueError("Resume configuration, inputs or precision differs from the original run")
+    save_json(config_path, config)
     packages = sorted(f"{item.metadata['Name']}=={item.version}" for item in importlib.metadata.distributions())
     (directory / "environment.freeze.txt").write_text("\n".join(packages) + "\n", encoding="utf-8")
     tokenizer = AutoTokenizer.from_pretrained(config["model"], revision=config["revision"], token=os.environ["HF_TOKEN"])
@@ -225,6 +265,7 @@ def execute(config, directory):
     target = candidates[0]
     save_json(directory / "module_check.json", {"target_module": target})
     results = {"base": validation_eval(model, tokenizer, validation, config, directory, "base")}
+    backup_run(directory, backup_dir)
     del model
     gc.collect()
     torch.cuda.empty_cache()
@@ -236,7 +277,7 @@ def execute(config, directory):
         model = get_peft_model(model, LoraConfig(r=config["lora_rank"], lora_alpha=config["lora_alpha"],
                                                lora_dropout=config["lora_dropout"], target_modules=[target],
                                                bias="none", task_type="CAUSAL_LM"))
-        visits = train(model, tokenizer, train_rows[label], config, directory, label)
+        visits = train(model, tokenizer, train_rows[label], config, directory, label, backup_dir)
         adapter = directory / f"adapter_{label}"
         model.save_pretrained(adapter, safe_serialization=True)
         saved = {key: value.detach().cpu().clone() for key, value in get_peft_model_state_dict(model).items()}
@@ -256,6 +297,7 @@ def execute(config, directory):
         processed = [row for row in train_rows[label] if row["id"] in visits]
         fit[label] = seen_eval(model, tokenizer, processed, visits, config, directory, label, adapter)
         results[label] = validation_eval(model, tokenizer, validation, config, directory, label, adapter)
+        backup_run(directory, backup_dir)
         del model
         gc.collect()
         torch.cuda.empty_cache()
@@ -281,12 +323,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=ROOT / "configs/fit_1b.json")
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--backup-dir", type=Path, required=True)
+    parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
-    args.output_dir.mkdir(parents=True, exist_ok=False)
+    args.output_dir.mkdir(parents=True, exist_ok=args.resume)
+    # Refuse accidental backup into the run itself.
+    if args.output_dir.resolve() in args.backup_dir.resolve().parents or args.output_dir.resolve() == args.backup_dir.resolve():
+        raise ValueError("Backup destination must be outside the run")
     started = time.perf_counter()
     try:
         config = json.loads(args.config.read_text(encoding="utf-8"))
-        decision = execute(config, args.output_dir)
+        decision = execute(config, args.output_dir, args.backup_dir)
     except Exception as error:
         details = traceback.format_exc()
         token = os.environ.get("HF_TOKEN")
@@ -296,11 +343,16 @@ def main():
         (args.output_dir / "error.txt").write_text(details, encoding="utf-8")
         save_json(args.output_dir / "status.json", {"status": "FAILED", "error_type": type(error).__name__,
                                                    "elapsed_seconds": time.perf_counter() - started})
+        try:
+            backup_run(args.output_dir, args.backup_dir)
+        except Exception as backup_error:
+            print(f"Drive backup FAILED: {type(backup_error).__name__}. Download the local ZIP immediately.", flush=True)
         print(f"Fitting run failed with {type(error).__name__}. Download the results ZIP.", flush=True)
         return 1
     save_json(args.output_dir / "status.json", {"status": "COMPLETE", "fit_decision": decision,
                                                "elapsed_seconds": time.perf_counter() - started,
                                                "test_prompts_evaluated": False})
+    backup_run(args.output_dir, args.backup_dir)
     print(f"FITTING CHECK COMPLETE: {decision}. Download the ZIP and stop for review.", flush=True)
     return 0
 

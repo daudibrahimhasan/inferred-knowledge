@@ -37,3 +37,11 @@ The validation results describe the supplied questions. They do not establish ge
 ## Stop
 
 Download the results ZIP, including logs and checkpoints on failure, then stop for review. No 12B run or paid GPU use is authorized by this diagnostic.
+
+## Persistent backup and recovery
+
+The training settings and fitting threshold above are unchanged. The recovery-enabled notebook mounts Google Drive before loading the model and requires a writable backup directory. It uploads and reopens a checksum-verified snapshot after each completed 100-step checkpoint, after base validation, after each adapter's validation, on handled failure and at completion. A snapshot is eligible for restore only after its final `.zip` name is committed; interrupted `.partial` uploads are ignored. Older snapshots remain available if the latest upload is damaged.
+
+On reconnect, use the same notebook and Google account/Drive. It restores the newest valid snapshot and checks configuration, data, protocol and source hashes before continuing. Training restores adapter tensors, Adam8bit moments, scheduler, completed step, Python/NumPy/Torch/CUDA RNG states, processed-row visits and diagnostic curves. Row order continues at the next effective batch. Updates after the last completed checkpoint are replayed, so up to 99 updates may be lost. Completed checkpoint 400 skips further optimizer updates. Validation journals reuse previously saved predictions. CUDA/kernel nondeterminism can still affect exact reproducibility across machines.
+
+The setup probe also requires a resumed CUDA Adam8bit update to match an uninterrupted update exactly. This probe must run on the actual Colab GPU. Backup success means the mounted Drive file was written, reopened and verified; it cannot guarantee a third-party storage service's eventual durability. A failed upload stops further training with an explicit error instead of silently proceeding without backups. Check the printed Drive backup confirmation. Use only your own backups, since optimizer state uses PyTorch serialization.

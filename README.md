@@ -38,7 +38,7 @@ Use a Python environment with PyTorch, NumPy and pytest installed, then run the 
 python -m pytest tests/test_evalkit.py -q
 ```
 
-The current suite has 86 tests. The Colab notebook runs these tests inside its pinned environment before starting the real model run.
+The current suite has 90 tests. The Colab notebook runs these tests inside its pinned environment before starting the real model run.
 
 Automatic compilation is disabled during greedy generation to avoid the Gemma cache recompilation limit on the debug runtime.
 
@@ -58,3 +58,7 @@ The underlying papers are [Treutlein et al., 2024](https://arxiv.org/abs/2406.14
 ## Results and credentials
 
 Keep `HF_TOKEN` in the execution environment. Generated results, downloaded ZIPs, model caches and local credentials are excluded from version control. Every reported model result needs its saved raw outputs and run settings. Review the 1B debug evidence and obtain supervisor agreement before freezing `gate.md` or starting 12B work.
+
+## Persistent 1B fitting run
+
+The 400-step notebook now requires Google Drive authorization before training. It backs up verified snapshots every 100 optimizer steps and at evaluation boundaries. Reopen the same pinned notebook, connect a T4, mount the same Drive and run all to restore the latest complete snapshot. Confirm the printed `Resuming A` or `Resuming C` step. Settings/source mismatches stop recovery. Keep your own backups private; they contain training state and raw outputs. No HF token or base weights are included.
