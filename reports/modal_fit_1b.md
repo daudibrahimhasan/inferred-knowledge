@@ -25,3 +25,5 @@ Launch check on 1 December 2026: the pinned Python/CUDA dependency image built s
 The user subsequently authorized trying T4 on 1 December 2026 after the L4 payment-method rejection. The current request is one T4; the existing loader selects float32 on this GPU. The previous L4/bf16 selection and payment-method error above are historical. No settings or thresholds for training were changed.
 
 The T4 attempt was also rejected before GPU training: 'Please add a payment method to use T4 GPU functions.' Credit balance did not bypass this workspace requirement.
+
+The user explicitly resumed work and authorized launching L4 on 1 December 2026 after updating billing. The current GPU is L4, using the existing bf16 loader policy. The T4 fallback above is historical.

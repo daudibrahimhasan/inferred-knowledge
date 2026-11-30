@@ -29,7 +29,7 @@
     "tests/test_fit_recovery.py": "624e528a255d8ff47eb5ff41ba3b116dca6b9ae96cedf9964156c4f90e10abc2",
     "src/modal_fit_worker.py": "fbdb828eea77f799243972d8d1c247d33a0ba95588d3cc35c16d44d917785525",
     "tests/test_modal_fit_worker.py": "cc54970289e7acc3a8851b8c01ef6de4a5e9fea8a7a90b63ef959f70a8a0ad4c",
-    "reports/modal_fit_1b.md": "8c782eab88adc76c0576b783adf64ab56b099aae82edd917b59abd9de27f839e",
-    "modal_fit_1b.py": "c0e714ae4eaa5b987e375685f0575799aa97beb0da2538237f3d9d38481cc355"
+    "reports/modal_fit_1b.md": "d22aead75190481eef880e5e68824f122a7417bb85a684528dd53bffa10af498",
+    "modal_fit_1b.py": "f86b10f8b1299cd182b01d4f3d9b03143b6c67b2d86752c6755cdd9fe19a2ad7"
   }
 }
