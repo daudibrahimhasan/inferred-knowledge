@@ -12,6 +12,30 @@ import sys
 import zipfile
 
 
+def check_model_access(root=Path('/opt/oocr')):
+    """Check the injected secret on CPU before allocating the training GPU."""
+    import urllib.error
+    import urllib.request
+    config = json.loads((root / 'configs/fit_1b.json').read_text())
+    token = os.environ.get('HF_TOKEN', '').strip()
+    if not token:
+        raise RuntimeError('Set HF_TOKEN in the huggingface-secret Modal Secret')
+    request = urllib.request.Request(
+        f'https://huggingface.co/{config["model"]}/resolve/{config["revision"]}/config.json',
+        headers={'Authorization': 'Bearer ' + token}, method='HEAD')
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            if response.status != 200:
+                raise RuntimeError('Hugging Face model access check failed')
+    except urllib.error.HTTPError as error:
+        raise RuntimeError(f'Hugging Face returned HTTP {error.code}. Update HF_TOKEN in huggingface-secret '
+                           'and ensure its account has accepted the Gemma license. No training GPU was requested.') from None
+    except (OSError, ValueError):
+        raise RuntimeError('Hugging Face access check failed. No training GPU was requested.') from None
+    os.environ['HF_TOKEN'] = token
+    return {'model_access': 'PASS'}
+
+
 def verify_bundle(root):
     manifest = json.loads((root / 'configs/modal_fit_1b_bundle.json').read_text())
     for relative, expected in manifest['files'].items():
@@ -56,7 +80,7 @@ def export_results(root, directory, storage, volume):
     stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
     archive_path = exports / f'fit_1b_results_{stamp}.zip'
     pending = archive_path.with_suffix('.zip.partial')
-    with zipfile.ZipFile(pending, 'x', zipfile.ZIP_DEFLATED) as archive:
+    with zipfile.ZipFile(pending, 'x', zipfile.ZIP_DEFLATED, strict_timestamps=False) as archive:
         for path in sorted(directory.rglob('*')):
             if path.is_file():
                 archive.write(path, 'results/' + path.relative_to(directory).as_posix())

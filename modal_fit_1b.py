@@ -29,6 +29,16 @@ app = modal.App('oocr-fit-1b')
 volume = modal.Volume.from_name('oocr-fit-1b-state-v1', create_if_missing=True, version=2)
 
 
+@app.function(image=image, cpu=(0.125, 0.125), memory=(512, 512), timeout=60,
+              retries=0, max_containers=1, single_use_containers=True, include_source=False,
+              secrets=[modal.Secret.from_name('huggingface-secret', required_keys=['HF_TOKEN'])])
+def preflight():
+    import sys
+    sys.path.insert(0, '/opt/oocr/src')
+    from modal_fit_worker import check_model_access
+    return check_model_access()
+
+
 @app.function(image=image, gpu='L4', cpu=(2, 2), memory=(8192, 8192), timeout=7200,
               retries=0, max_containers=1, single_use_containers=True,
               include_source=False, volumes={'/state': volume},
@@ -44,6 +54,8 @@ def fit():
 def main(approve_credit_use: bool = False):
     if not approve_credit_use:
         raise ValueError('Credit use is not approved. Do not launch until the spending estimate is accepted.')
+    print('Checking Hugging Face access without a GPU...')
+    preflight.remote()
     record = fit.remote()
     print('Saved results:', record['archive'])
     print('SHA256:', record['sha256'])

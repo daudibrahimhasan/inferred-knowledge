@@ -36,6 +36,9 @@ def test_export_and_bundle_exclude_unlisted_local_files(tmp_path):
                       'data/functions_v2/audit.json', 'data/functions_v2/MANIFEST.md']
     for name in relative_files:
         (root / name).write_text('example')
+    # Modal's mounted source files may have Unix epoch timestamps.
+    import os
+    os.utime(root / 'src/example.py', (0, 0))
     manifest = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in relative_files}
     (root / 'configs/modal_fit_1b_bundle.json').write_text(json.dumps({'files': manifest}))
     verify_bundle(root)
@@ -57,3 +60,19 @@ def test_export_and_bundle_exclude_unlisted_local_files(tmp_path):
     (root / 'src/example.py').write_text('changed')
     with pytest.raises(ValueError, match='mismatch'):
         verify_bundle(root)
+
+
+def test_model_access_preflight_rejects_unauthorized_without_exposing_token(tmp_path, monkeypatch):
+    import urllib.error
+    import urllib.request
+    from modal_fit_worker import check_model_access
+    (tmp_path / 'configs').mkdir()
+    (tmp_path / 'configs/fit_1b.json').write_text(json.dumps({'model': 'google/gemma-3-1b-it', 'revision': 'fixed'}))
+    monkeypatch.setenv('HF_TOKEN', 'test-private-value')
+    def denied(request, **kwargs):
+        assert request.get_header('Authorization') == 'Bearer test-private-value'
+        raise urllib.error.HTTPError(request.full_url, 401, 'Unauthorized', {}, None)
+    monkeypatch.setattr(urllib.request, 'urlopen', denied)
+    with pytest.raises(RuntimeError, match='HTTP 401') as error:
+        check_model_access(tmp_path)
+    assert 'test-private-value' not in str(error.value)
