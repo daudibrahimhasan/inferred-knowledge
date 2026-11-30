@@ -27,9 +27,9 @@
     "reports/fit_1b_preparation.md": "8091c675704bf73dc35ea91d592044ea2129d1d6f2fd8b488e3f45ed5de1f1a0",
     "src/fit_recovery.py": "893de422989510e6db7a0fa5f793c1e14c272642afd7e889eddc19d770f6be9f",
     "tests/test_fit_recovery.py": "624e528a255d8ff47eb5ff41ba3b116dca6b9ae96cedf9964156c4f90e10abc2",
-    "src/modal_fit_worker.py": "d422fa014465a85ee7544301749bc0a71c04796327f349f17b79a81412ff1f52",
+    "src/modal_fit_worker.py": "361f837b76147d3a3db6e9e239f23e22bee11b8312c515e9cece4ceca170634d",
     "tests/test_modal_fit_worker.py": "e08fdefcb910bca5e776020f3cd2eda60ff6579e8623476cf0400e77750546c5",
-    "reports/modal_fit_1b.md": "8c0f6f77975c61e86ffc7b165ea6a69736818e6ca0ef24bf3b4c394a9b7a134e",
-    "modal_fit_1b.py": "3a9be5d9fe9eb48861cc974ef11e0407b4c95eb3c91d63753313ce012cbf8437"
+    "reports/modal_fit_1b.md": "42c18c6ed2ef5dec43dd5c424b99da8f316537d63affe0a9e72935ef74dc947f",
+    "modal_fit_1b.py": "c509ddd42b622561bd4b585e2a5410489230dad54bd01a3d14343f79c73a486e"
   }
 }

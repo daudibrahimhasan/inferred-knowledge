@@ -19,7 +19,7 @@ def check_model_access(root=Path('/opt/oocr')):
     config = json.loads((root / 'configs/fit_1b.json').read_text())
     token = os.environ.get('HF_TOKEN', '').strip()
     if not token:
-        raise RuntimeError('Set HF_TOKEN in the huggingface-secret-2 Modal Secret')
+        raise RuntimeError('Set HF_TOKEN in the huggingface-secret Modal Secret')
     endpoints = [('token', 'https://huggingface.co/api/whoami-v2', 'GET'),
                  ('model', f'https://huggingface.co/{config["model"]}/resolve/{config["revision"]}/config.json', 'HEAD')]
     for stage, url, method in endpoints:
@@ -32,7 +32,7 @@ def check_model_access(root=Path('/opt/oocr')):
             reason = ('The token itself was not accepted by Hugging Face.' if stage == 'token' else
                       'The token is valid, but it cannot access this Gemma revision; check the license and token permissions.')
             raise RuntimeError(f'Hugging Face returned HTTP {error.code}. {reason} '
-                               'Update HF_TOKEN in huggingface-secret-2. No training GPU was requested.') from None
+                               'Update HF_TOKEN in huggingface-secret. No training GPU was requested.') from None
         except (OSError, ValueError):
             raise RuntimeError('Hugging Face access check failed. No training GPU was requested.') from None
     os.environ['HF_TOKEN'] = token
@@ -108,7 +108,7 @@ def export_results(root, directory, storage, volume):
 def run(volume, root=Path('/opt/oocr'), storage=Path('/state'), work=Path('/tmp/oocr-fit')):
     verify_bundle(root)
     if not os.environ.get('HF_TOKEN'):
-        raise RuntimeError('The huggingface-secret-2 Modal Secret must contain HF_TOKEN')
+        raise RuntimeError('The huggingface-secret Modal Secret must contain HF_TOKEN')
     sys.path.insert(0, str(root / 'src'))
     from fit_recovery import restore_latest
     import fit_1b

@@ -33,3 +33,5 @@ L4 launch on 1 December 2026 (app ap-Eq8hS783tayIr5uC1lQj41): all 92 cloud tests
 The user supplied a replacement Modal Secret named huggingface-secret-2 on 1 December 2026. Both CPU access verification and L4 training now use that Secret with required key HF_TOKEN. Previous Secret names above are historical.
 
 Replacement Secret diagnosis on 1 December 2026: CPU preflight returned HTTP 401 on Hugging Face /api/whoami-v2 itself, before the model-access check. The stored token was not accepted for authentication. No training GPU was requested during these CPU checks. The user must supply a valid replacement HF_TOKEN in huggingface-secret-2.
+
+On the next CPU-only check, huggingface-secret-2 was absent and Modal listed the replacement as huggingface-secret. The runner was updated to reference that cloud Secret. The credential value was not downloaded or stored locally.
