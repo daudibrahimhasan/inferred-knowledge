@@ -1,4 +1,4 @@
-"""One detached T4 fitting run; no training runs on the desktop."""
+"""One detached L4 fitting run; no training runs on the desktop."""
 
 import hashlib
 import json
@@ -27,7 +27,7 @@ app = modal.App('oocr-fit-1b')
 volume = modal.Volume.from_name('oocr-fit-1b-state-v1', create_if_missing=True, version=2)
 
 
-@app.function(image=image, gpu='T4', cpu=(2, 2), memory=(8192, 8192), timeout=7200,
+@app.function(image=image, gpu='L4', cpu=(2, 2), memory=(8192, 8192), timeout=7200,
               retries=0, max_containers=1, single_use_containers=True,
               serialized=True, include_source=False, volumes={'/state': volume},
               secrets=[modal.Secret.from_name('huggingface-secret', required_keys=['HF_TOKEN'])])
